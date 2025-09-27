@@ -31,28 +31,29 @@ KERNEL_OBJS=\
 $(KERNEL_ARCH_OBJS) \
 kernel/kernel.o \
 
+CRTBEGIN_OBJ:=$(shell $(CC) $(CFLAGS) -print-file-name=crtbegin.o) 
 CRTEND_OBJ:=$(shell $(CC) $(CFLAGS) -print-file-name=crtend.o)
 
 # $(ARCHDIR)/crtbegin.o \
+
 OBJS=\
-$(ARCHDIR)/crti.o \
-CRTBEGIN_OBJ:=$(shell $(CC) $(CFLAGS) -print-file-name=crtbegin.o) \
-$(KERNEL_OBJS) \
-CRTEND_OBJ:=$(shell $(CC) $(CFLAGS) -print-file-name=crtend.o) \
-$(ARCHDIR)/crtn.o \
+	$(ARCHDIR)/crti.o \
+	$(KERNEL_OBJS) \
+	$(ARCHDIR)/crtn.o \
 
 # $(ARCHDIR)/crtend.o \
 
 
 
+# $(ARCHDIR)/crtbegin.o \
+# $(ARCHDIR)/crtend.o \
+
 LINK_LIST=\
-$(LDFLAGS) \
-$(ARCHDIR)/crti.o \
-$(ARCHDIR)/crtbegin.o \
-$(KERNEL_OBJS) \
-$(LIBS) \
-$(ARCHDIR)/crtend.o \
-$(ARCHDIR)/crtn.o \
+	$(LDFLAGS) \
+	$(ARCHDIR)/crti.o \
+	$(KERNEL_OBJS) \
+	$(LIBS) \
+	$(ARCHDIR)/crtn.o \
 
 
 .PHONY: all clean install install-headers install-kernel
