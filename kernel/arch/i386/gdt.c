@@ -10,12 +10,11 @@
  */
 
 static struct GDTEntry gdt[6];
-static struct GDTPtr gp;
+struct GDTPtr gp;
 
-extern void gdt_flush(void); /* implemented in gdt.s */
+// extern void gdt_flush(void); /* implemented in gdt.s */
 
-static void gdt_set_entry(int num, uint32_t base, uint32_t limit, uint8_t access, uint8_t gran)
-{
+static void gdt_set_entry(int num, uint32_t base, uint32_t limit, uint8_t access, uint8_t gran) {
     gdt[num].base_low    = (base & 0xFFFF);
     gdt[num].base_middle = (base >> 16) & 0xFF;
     gdt[num].base_high   = (base >> 24) & 0xFF;
@@ -27,8 +26,7 @@ static void gdt_set_entry(int num, uint32_t base, uint32_t limit, uint8_t access
     gdt[num].access      = access;
 }
 
-void gdt_install(void)
-{
+void gdt_install(void) {
     /* Null descriptor */
     gdt_set_entry(0, 0, 0, 0, 0);
 

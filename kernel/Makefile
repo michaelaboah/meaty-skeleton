@@ -55,6 +55,7 @@ LINK_LIST=\
 	$(LIBS) \
 	$(ARCHDIR)/crtn.o \
 
+$(info LINK_LIST=$(LINK_LIST))
 
 .PHONY: all clean install install-headers install-kernel
 .SUFFIXES: .o .c .S

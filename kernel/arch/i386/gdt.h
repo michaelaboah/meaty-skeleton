@@ -3,6 +3,8 @@
 
 #include <stdint.h>
 
+extern void gdt_flush(void);
+
 struct GDTEntry {
     uint16_t limit_low;
     uint16_t base_low;
@@ -18,6 +20,5 @@ struct GDTPtr {
 } __attribute__((packed));
 
 void gdt_install(void);
-extern void gdt_flush(void)
 
 #endif
