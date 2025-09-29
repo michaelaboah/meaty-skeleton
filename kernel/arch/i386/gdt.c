@@ -10,6 +10,7 @@
  */
 
 static struct GDTEntry gdt[6];
+static struct GDTEntry ldt[6];
 struct GDTPtr gp;
 
 // extern void gdt_flush(void); /* implemented in gdt.s */
@@ -49,6 +50,9 @@ void gdt_install(void) {
      * limit set to 0 (ignored in long mode), granularity's low nibble 0.
      */
     gdt_set_entry(5, 0x0, 0x0, 0x9A, 0xA0);
+
+    // LDT
+    gdt_set_entry(6, (uint32_t)&ldt, sizeof(ldt)-1, 0x82, 0xCF);
 
     /* Fill GDTR */
     gp.limit = sizeof(gdt) - 1;
