@@ -26,11 +26,10 @@ uint64_t pit_get_ticks(void) {
 }
 
 void pit_tick_handler(void) {
+    printf("Hello\n");
     ticks++;
 
     if (ticks % 100 == 0) {
         printf("ticks: %llu\n", ticks);
     }
-
-    pic_send_eoi(0); // IRQ0 EOI
 }

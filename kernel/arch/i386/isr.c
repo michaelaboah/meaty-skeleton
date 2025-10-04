@@ -3,10 +3,11 @@
 #include <kernel/tty.h> /* optional */
 #include "pic.h" /* optional */
 
+
 typedef struct regs {
-    uint32_t eax, ecx, edx, ebx, esp, ebp, esi, edi;
-    /* after pushal comes vector and errcode on the original stack; we get them as params */
+    uint32_t edi, esi, ebp, esp, ebx, edx, ecx, eax;
 } regs_t;
+
 
 /* keep prototype that isr_common.S expects */
 void isr_common_handler(regs_t *r, uint32_t vector, uint32_t errcode) {

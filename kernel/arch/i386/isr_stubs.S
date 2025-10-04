@@ -1,75 +1,116 @@
-    .section .text
-    .code32
-    .globl isr_stub_table   /* linker reference */
-    .set  .NOREORDER, 1
+.section .text
+.code32
+.globl isr_stub_table
+.extern isr_common_asm      /* From isr_common.S */
 
-    .macro ISR_STUB num
+/* =============================================================
+   MACROS
+   ============================================================= */
+
+/* For exceptions that do NOT push an error code */
+.macro ISR_NOERR num
     .globl isr\num
 isr\num:
-    pushl $0
-    pushl $\num
+    cli
+    pushl $\num             /* vector number */
+    pushl $0                /* dummy error code */
     pushal
     call isr_common_asm
-    popal
-    addl $8, %esp
+    addl $8, %esp           /* pop vector + errcode */
+    sti
     iret
-    .endm
+.endm
 
-    /* Exceptions 0..31 */
-    ISR_STUB 0
-    ISR_STUB 1
-    ISR_STUB 2
-    ISR_STUB 3
-    ISR_STUB 4
-    ISR_STUB 5
-    ISR_STUB 6
-    ISR_STUB 7
-    ISR_STUB 8
-    ISR_STUB 9
-    ISR_STUB 10
-    ISR_STUB 11
-    ISR_STUB 12
-    ISR_STUB 13
-    ISR_STUB 14
-    ISR_STUB 15
-    ISR_STUB 16
-    ISR_STUB 17
-    ISR_STUB 18
-    ISR_STUB 19
-    ISR_STUB 20
-    ISR_STUB 21
-    ISR_STUB 22
-    ISR_STUB 23
-    ISR_STUB 24
-    ISR_STUB 25
-    ISR_STUB 26
-    ISR_STUB 27
-    ISR_STUB 28
-    ISR_STUB 29
-    ISR_STUB 30
-    ISR_STUB 31
-
-    /* IRQs 32..47 (example small set; expand as needed) */
-    .globl irq0
-irq0:
-    pushl $0
-    pushl $32
+/* For exceptions that DO push an error code (8, 10–14, 17) */
+.macro ISR_ERR num
+    .globl isr\num
+isr\num:
+    cli
+    pushl $\num             /* vector number (CPU already pushed errcode) */
     pushal
     call isr_common_asm
-    popal
-    addl $8, %esp
+    addl $4, %esp           /* pop vector only */
+    sti
     iret
+.endm
 
-    .globl irq1
-irq1:
-    pushl $0
-    pushl $33
+/* IRQ handler macro */
+.macro IRQ_STUB irqnum vector
+    .globl irq\irqnum
+irq\irqnum:
+    cli
+    pushl $\vector          /* vector number */
+    pushl $0                /* dummy error code */
     pushal
     call isr_common_asm
-    popal
-    addl $8, %esp
+    addl $8, %esp           /* pop vector + errcode */
+    sti
     iret
+.endm
 
-    /* Expand irq2..irq15 in same pattern if needed */
-    .set  isr_stub_table, isr0  /* place a symbol to force linking of the .o */
+
+/* =============================================================
+   EXCEPTIONS (CPU-defined)
+   ============================================================= */
+
+/* Exceptions without error code */
+ISR_NOERR 0
+ISR_NOERR 1
+ISR_NOERR 2
+ISR_NOERR 3
+ISR_NOERR 4
+ISR_NOERR 5
+ISR_NOERR 6
+ISR_NOERR 7
+ISR_ERR   8
+ISR_NOERR 9
+ISR_ERR   10
+ISR_ERR   11
+ISR_ERR   12
+ISR_ERR   13
+ISR_ERR   14
+ISR_NOERR 15
+ISR_NOERR 16
+ISR_ERR   17
+ISR_NOERR 18
+ISR_NOERR 19
+ISR_NOERR 20
+ISR_NOERR 21
+ISR_NOERR 22
+ISR_NOERR 23
+ISR_NOERR 24
+ISR_NOERR 25
+ISR_NOERR 26
+ISR_NOERR 27
+ISR_NOERR 28
+ISR_NOERR 29
+ISR_NOERR 30
+ISR_NOERR 31
+
+
+/* =============================================================
+   HARDWARE IRQs (remapped 32–47)
+   ============================================================= */
+IRQ_STUB 0, 32
+IRQ_STUB 1, 33
+IRQ_STUB 2, 34
+IRQ_STUB 3, 35
+IRQ_STUB 4, 36
+IRQ_STUB 5, 37
+IRQ_STUB 6, 38
+IRQ_STUB 7, 39
+IRQ_STUB 8, 40
+IRQ_STUB 9, 41
+IRQ_STUB 10, 42
+IRQ_STUB 11, 43
+IRQ_STUB 12, 44
+IRQ_STUB 13, 45
+IRQ_STUB 14, 46
+IRQ_STUB 15, 47
+
+
+/* =============================================================
+   FORCE LINK
+   ============================================================= */
+.set isr_stub_table, isr0
 
