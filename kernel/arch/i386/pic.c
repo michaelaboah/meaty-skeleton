@@ -40,3 +40,7 @@ void pic_send_eoi(unsigned char irq) {
     }
     outb(PIC1_COMMAND, 0x20);
 }
+
+void pic_unmask_irq0(void) {
+    outb(PIC1_DATA, inb(PIC1_DATA) & ~0x01);  // Clear bit 0
+}

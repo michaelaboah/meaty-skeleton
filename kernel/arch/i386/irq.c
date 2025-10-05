@@ -1,8 +1,8 @@
 #include "pic.h"
 #include "pit.h"
+#include "irq.h"
 #include <stdint.h>
 
-typedef void (*irq_handler_t)(void);
 static irq_handler_t irq_handlers[16] = {0};
 
 /* register a handler for IRQ n (0..15) */
